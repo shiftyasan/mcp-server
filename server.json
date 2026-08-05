@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.shiftyasan/mcp-server",
+  "title": "Shiftyasan Shift Scheduling",
+  "description": "Build optimized work shift schedules. Handles staffing demand, day-off requests, weekday availability, consecutive-day caps, per-shift assignment limits, skill pairing, and fair distribution of night and weekend shifts.",
+  "repository": {
+    "url": "https://github.com/shiftyasan/mcp-server",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@shiftyasan/mcp-server",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SHIFTYASAN_API_KEY",
+          "description": "API key from https://platform.shiftyasan.com/dashboard/ (free during public beta).",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "SHIFTYASAN_BASE_URL",
+          "description": "Override the API base URL. Defaults to https://api.shiftyasan.com",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

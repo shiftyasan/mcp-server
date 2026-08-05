@@ -1,0 +1,70 @@
+{
+  "name": "@shiftyasan/mcp-server",
+  "version": "0.1.1",
+  "mcpName": "com.shiftyasan/mcp-server",
+  "description": "Model Context Protocol (MCP) server for the Shiftyasan public solver API. Lets AI agents call the shift scheduling solver from MCP-aware hosts (Claude Desktop, Cursor, Continue, etc.). Public beta — the API and this package may change.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Shiftyasan <info@shiftyasan.com>",
+  "homepage": "https://github.com/shiftyasan/mcp-server#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shiftyasan/mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shiftyasan/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "shift-scheduling",
+    "shift-yasan",
+    "shiftyasan",
+    "constraint-optimization",
+    "scheduling",
+    "ai-agent"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "shiftyasan-mcp-server": "./dist/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "prettier --check 'src/**/*.ts' 'tests/**/*.ts'",
+    "format": "prettier --write 'src/**/*.ts' 'tests/**/*.ts'",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "prettier": "^3.4.0",
+    "tsx": "^4.23.5",
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.10"
+  }
+}

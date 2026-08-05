@@ -22,7 +22,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { ShiftyasanClient } from './client/shiftyasan.js';
+import { SERVER_INSTRUCTIONS } from './instructions.js';
 import { readShiftyasanEnv } from './lib/env.js';
+import { makePlanShiftHandler, planShiftConfig } from './prompts/plan_shift.js';
 import { getSolveJobConfig, makeGetSolveJobHandler } from './tools/get_solve_job.js';
 import { makeSolveShiftHandler, solveShiftConfig } from './tools/solve_shift.js';
 import {
@@ -31,14 +33,18 @@ import {
 } from './tools/validate_shift_input.js';
 
 const SERVER_NAME = 'shiftyasan-mcp-server';
-const SERVER_VERSION = '0.1.0';
+// Keep in sync with package.json (version.test.ts enforces it): hosts surface this
+// in their MCP server list, so a stale value makes bug reports point at the wrong release.
+const SERVER_VERSION = '0.2.0';
 
 export function createServer(client: ShiftyasanClient): McpServer {
   const server = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
     {
-      // Tools only. Resources and prompts are out of scope for the MVP.
-      capabilities: { tools: {} },
+      capabilities: { tools: {}, prompts: {} },
+      // Workflow guidance the host MAY add to the model's system prompt. See
+      // instructions.ts for what belongs here and the 2 KB budget.
+      instructions: SERVER_INSTRUCTIONS,
     },
   );
 
@@ -51,6 +57,10 @@ export function createServer(client: ShiftyasanClient): McpServer {
   server.registerTool('solve_shift', solveShiftConfig, makeSolveShiftHandler(client));
 
   server.registerTool('get_solve_job', getSolveJobConfig, makeGetSolveJobHandler(client));
+
+  // User-invoked walkthrough. Costs no context until someone picks it, so it carries
+  // the interview and presentation guidance that would be too long for instructions.
+  server.registerPrompt('plan_shift', planShiftConfig, makePlanShiftHandler());
 
   return server;
 }

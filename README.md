@@ -35,6 +35,27 @@ The full `SolveRequest` / `SolveResponse` schema lives in the OpenAPI spec at
 `GET <base URL>/v1/public/openapi.json` (base URL = `SHIFTYASAN_BASE_URL`,
 default `https://api.shiftyasan.com`).
 
+## Prompts
+
+| Prompt       | What it does                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `plan_shift` | Walks the agent through building a schedule: what to ask the user for, when to validate, and how to present the finished roster. |
+
+Both arguments (`period`, `context`) are optional, so it can be invoked bare. In
+Claude Code it shows up as `/mcp__shiftyasan__plan_shift`; other hosts surface
+prompts in their own UI.
+
+Use it when you want the agent to interview you for the inputs rather than
+guessing them, or when a previous attempt produced a roster you could not check
+at a glance. The prompt tells the agent to render one row per person with the
+per-person totals on the right, which is what a shift manager reads first.
+
+The server also sends workflow guidance in its `initialize` response (call
+`validate_shift_input` before `solve_shift`, poll `get_solve_job` on `202`,
+how to read shortage markers and the infeasibility diagnosis). Hosts may add
+this to the model's system prompt; Claude Code does, Claude Desktop currently
+does not, which is why the same ordering rules also live in the tool descriptions.
+
 ### Constraints the schema accepts but the solver does not apply yet
 
 A few fields are accepted by the API and then dropped during translation, because the

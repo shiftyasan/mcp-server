@@ -1,6 +1,6 @@
 {
   "name": "@shiftyasan/mcp-server",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "mcpName": "com.shiftyasan/mcp-server",
   "description": "Model Context Protocol (MCP) server for the Shiftyasan public solver API. Lets AI agents call the shift scheduling solver from MCP-aware hosts (Claude Desktop, Cursor, Continue, etc.). Public beta — the API and this package may change.",
   "type": "module",

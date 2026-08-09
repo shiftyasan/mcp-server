@@ -3,11 +3,18 @@
   "name": "com.shiftyasan/mcp-server",
   "title": "Shiftyasan Shift Scheduling",
   "description": "Generate optimized work shift schedules from staffing demand, availability and fairness rules.",
+  "websiteUrl": "https://api.shiftyasan.com/",
   "repository": {
     "url": "https://github.com/shiftyasan/mcp-server",
     "source": "github"
   },
-  "version": "0.2.0",
+  "version": "0.3.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.shiftyasan.com/mcp"
+    }
+  ],
   "packages": [
     {
       "registryType": "npm",

@@ -12,6 +12,33 @@ solver from any MCP-aware host.
 
 ---
 
+## Most people no longer need this package
+
+Shiftyasan now runs a **remote MCP server**, which is the recommended way to connect:
+
+```
+https://api.shiftyasan.com/mcp
+```
+
+| | Remote (recommended) | This npm package |
+|---|---|---|
+| Node.js | not needed | **20 or newer required** |
+| API key | issued automatically when you connect | you create and paste it yourself |
+| Updates | server-side, nothing to do | you update the package |
+| Claude.ai (web) / ChatGPT | **works** | cannot run a local process |
+
+Connecting from Claude.ai or ChatGPT opens a Shiftyasan sign-in page in your browser; approve
+it once and you are done. Revoke a connection any time from
+[the dashboard](https://platform.shiftyasan.com/dashboard/) under "Connected apps".
+
+**This package is still supported** and existing setups keep working. Reach for it when you
+want the server to run locally — for example on a host that cannot reach the internet directly,
+or when you prefer to hold your own API key.
+
+See the [quickstart](https://api.shiftyasan.com/) for the remote setup.
+
+---
+
 ## What is Shiftyasan?
 
 [Shiftyasan](https://shiftyasan.com) is a SaaS that auto-generates work shifts
@@ -71,6 +98,9 @@ warning** listing exactly what was dropped, so an agent never reports them as ho
 Everything else in the schema is applied by the solver.
 
 ## Install
+
+> Running locally requires **Node.js 20 or newer**. If you would rather not manage that, use the
+> [remote server](#most-people-no-longer-need-this-package) instead.
 
 Use directly via `npx` (no global install needed):
 

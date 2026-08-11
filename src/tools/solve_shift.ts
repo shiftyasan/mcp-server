@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ShiftyasanClient } from '../client/shiftyasan.js';
 import { ShiftyasanApiError } from '../client/shiftyasan.js';
+import { asStructured, rosterFor } from '../lib/tool_result.js';
 import { formatDroppedConstraints } from './dropped_constraints.js';
 
 /**
@@ -41,7 +42,13 @@ export function makeSolveShiftHandler(client: ShiftyasanClient) {
     try {
       const { body, dropped } = await client.solve(request);
       const result = body as { status?: string; job_id?: string };
-      const lines = [JSON.stringify(result, null, 2)];
+      const lines: string[] = [];
+      // Table first: what reaches the user is whatever the model reads first,
+      // and models asked to pivot the flat assignments[] array into a grid
+      // produce a different layout every time.
+      const table = rosterFor(result, request);
+      if (table !== null) lines.push(table, '');
+      lines.push(JSON.stringify(result, null, 2));
       lines.push(...formatDroppedConstraints(dropped));
       // Large problems return 202 with status "running". Spell out the next step for the agent.
       if (result?.status === 'running' && result?.job_id) {
@@ -51,8 +58,10 @@ export function makeSolveShiftHandler(client: ShiftyasanClient) {
             `Call \`get_solve_job\` with job_id "${result.job_id}" after ~15 seconds, and repeat until status is "completed" or "failed".`,
         );
       }
+      const structured = asStructured(result);
       return {
         content: [{ type: 'text' as const, text: lines.join('\n') }],
+        ...(structured !== undefined ? { structuredContent: structured } : {}),
       };
     } catch (err) {
       return formatError(err);

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ShiftyasanClient } from '../client/shiftyasan.js';
 import { ShiftyasanApiError } from '../client/shiftyasan.js';
+import { asStructured } from '../lib/tool_result.js';
 import { formatDroppedConstraints } from './dropped_constraints.js';
 
 /**
@@ -57,8 +58,10 @@ export function makeValidateShiftInputHandler(client: ShiftyasanClient) {
           if (h?.field && h?.hint) lines.push(`  - ${h.field}: ${h.hint}`);
         }
       }
+      const structured = asStructured(result);
       return {
         content: [{ type: 'text' as const, text: lines.join('\n') }],
+        ...(structured !== undefined ? { structuredContent: structured } : {}),
       };
     } catch (err) {
       return formatError(err);

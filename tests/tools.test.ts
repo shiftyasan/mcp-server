@@ -373,3 +373,75 @@ describe('get_solve_job handler', () => {
     expect((result.content[0] as { text: string }).text).toMatch(/job_id may be wrong/);
   });
 });
+
+describe('rendered roster + structuredContent (parity with the hosted MCP endpoint)', () => {
+  const solvedBody = {
+    job_id: 'abc',
+    status: 'completed',
+    solution: {
+      assignments: [
+        { employee_id: 'e1', date: '2026-05-01', shift_id: 'early' },
+        { employee_id: 'e1', date: '2026-05-02', shift_id: '0' },
+      ],
+      shortages: [],
+    },
+  };
+
+  it('solve: puts the roster table before the JSON and labels it from the request', async () => {
+    const client = makeStubClient({ solve: async () => solvedBody });
+    const handler = makeSolveShiftHandler(client);
+    const result = await handler({
+      request: {
+        shifts: [{ id: 'early', name: 'Early' }],
+        employees: [{ id: 'e1', name: 'Sato' }],
+      },
+    });
+    const text = (result.content[0] as { text: string }).text;
+    expect(text.indexOf('| Staff |')).toBeGreaterThanOrEqual(0);
+    expect(text.indexOf('| Staff |')).toBeLessThan(text.indexOf('"job_id"'));
+    expect(text).toContain('| Sato | Early | — | 1 |');
+    // The JSON serialization must survive alongside the table (backwards
+    // compatibility for clients that only read text).
+    expect(text).toContain('"status": "completed"');
+  });
+
+  it('solve: attaches the response body as structuredContent', async () => {
+    const client = makeStubClient({ solve: async () => solvedBody });
+    const handler = makeSolveShiftHandler(client);
+    const result = (await handler({ request: {} })) as { structuredContent?: unknown };
+    expect(result.structuredContent).toEqual(solvedBody);
+  });
+
+  it('get_solve_job: renders the table with id labels and attaches structuredContent', async () => {
+    const client = makeStubClient({ getJob: async () => solvedBody });
+    const handler = makeGetSolveJobHandler(client);
+    const result = (await handler({ job_id: 'abc' })) as {
+      content: Array<{ text: string }>;
+      structuredContent?: unknown;
+    };
+    expect(result.content[0]!.text).toContain('| e1 | early | — | 1 |');
+    expect(result.structuredContent).toEqual(solvedBody);
+  });
+
+  it('validate: attaches structuredContent without any table', async () => {
+    const client = makeStubClient({});
+    const handler = makeValidateShiftInputHandler(client);
+    const result = (await handler({ request: {} })) as {
+      content: Array<{ text: string }>;
+      structuredContent?: unknown;
+    };
+    expect(result.structuredContent).toEqual({ valid: true, schedule_days: 7 });
+    expect(result.content[0]!.text).not.toContain('| Staff |');
+  });
+
+  it('errors carry no structuredContent', async () => {
+    const client = makeStubClient({
+      solve: async () => {
+        throw new ShiftyasanApiError('boom', 500, { title: 'Internal' });
+      },
+    });
+    const handler = makeSolveShiftHandler(client);
+    const result = (await handler({ request: {} })) as { structuredContent?: unknown };
+    expect(result.structuredContent).toBeUndefined();
+  });
+});

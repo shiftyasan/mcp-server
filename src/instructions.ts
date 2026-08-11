@@ -26,6 +26,7 @@ Workflow:
 3. Call solve_shift. If it returns 202 with a job_id, poll get_solve_job about every 15 seconds until status is "completed" or "failed" (usually 2-7 minutes).
 
 Facts that change how you should read results:
+- Solve results start with a pre-rendered markdown roster table (one row per person, one column per day, "—" = day off). Show it to the user as-is; derive your own layout only if they ask for a different view.
 - Omitting constraints.max_consecutive_working_days does NOT mean unlimited. The engine still applies a hard cap of 6 consecutive days and prefers 5. Set it explicitly to change that.
 - Understaffing is not an error. When nobody can cover a slot the response still contains a schedule, with shortage markers for the uncovered slots. Report those as "these slots need more people", not as a failure.
 - On 422 with no feasible solution, the body carries diagnosis.causes[] naming the constraints whose removal makes the problem solvable. Present those as choices to the user instead of just reporting failure.

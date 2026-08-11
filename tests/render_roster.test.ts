@@ -135,3 +135,36 @@ describe('renderRoster', () => {
     expect(out).toContain('| Sato | Early | — | 1 | 0 |');
   });
 });
+
+describe('renderRoster date hardening', () => {
+  // Malformed assignment dates would garble the header (positional slice) and
+  // the column sort, so they are dropped entirely.
+  it('drops assignments with non-ISO dates instead of garbling the header', () => {
+    const out = renderRoster(
+      solution({
+        assignments: [
+          { employee_id: 'e1', date: '2026-05-01', shift_id: 'early' },
+          { employee_id: 'e1', date: 'garbage', shift_id: 'early' },
+          { employee_id: 'e1', date: '2026-5-1', shift_id: 'early' },
+        ],
+      }),
+      request,
+    );
+    expect(out).toContain('| Staff | Fri 01 | Days | Night |');
+    expect(out).not.toContain('garbage');
+    expect(out).toContain('| Sato | Early | 1 | 0 |');
+  });
+
+  // Dropping a shortage would silently understate missing headcount, so a
+  // malformed date is kept and rendered verbatim (escaped like any cell).
+  it('keeps shortages with malformed dates so understaffing is never hidden', () => {
+    const out = renderRoster(
+      solution({
+        shortages: [{ date: 'bad\n|date', shift_id: 'night', count: 3 }],
+      }),
+      request,
+    );
+    expect(out).toContain('**Still needs 3 more people:**');
+    expect(out).toContain('- bad \\|date Night: 3 short');
+  });
+});

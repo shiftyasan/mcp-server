@@ -13,6 +13,12 @@
 
 /** Day-off marker in `assignments[].shift_id`. Not a shift the caller defined. */
 const OFF = '0';
+/**
+ * Dates must be ISO `YYYY-MM-DD`: `dayHeader` slices the day out by position
+ * and the columns sort lexicographically, so a malformed date would garble the
+ * header row and the column order. Assignments failing this are dropped.
+ */
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** Beyond this many days a single table stops fitting on a phone, so split by week. */
 const MAX_DAYS_PER_TABLE = 15;
 const DAYS_PER_WEEK = 7;
@@ -64,6 +70,7 @@ export function renderRoster(solution: RosterSolution, request?: unknown): strin
       typeof a === 'object' &&
       typeof (a as { employee_id?: unknown }).employee_id === 'string' &&
       typeof (a as { date?: unknown }).date === 'string' &&
+      ISO_DATE.test((a as { date: string }).date) &&
       typeof (a as { shift_id?: unknown }).shift_id === 'string',
   );
   const shortages = (Array.isArray(solution?.shortages) ? solution.shortages : []).filter(
@@ -160,9 +167,15 @@ function shortageLines(shortages: Shortage[], labels: RosterLabels): string[] {
   if (shortages.length === 0) return ['Every shift is fully staffed.'];
 
   const total = shortages.reduce((n, s) => n + s.count, 0);
+  // Unlike assignments, shortages with a malformed date are NOT dropped: a
+  // dropped row silently understates how many people are missing. The bullet
+  // list renders the date verbatim (no slicing), so a weird date cannot garble
+  // anything — it just needs the same cell escaping as names.
   return [
     `**Still needs ${total} more ${total === 1 ? 'person' : 'people'}:**`,
-    ...shortages.map((s) => `- ${s.date} ${shiftLabel(s.shift_id, labels)}: ${s.count} short`),
+    ...shortages.map(
+      (s) => `- ${cellText(s.date)} ${shiftLabel(s.shift_id, labels)}: ${s.count} short`,
+    ),
   ];
 }
 

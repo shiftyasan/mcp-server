@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ShiftyasanClient } from '../client/shiftyasan.js';
 import { ShiftyasanApiError } from '../client/shiftyasan.js';
+import { asStructured, rosterFor } from '../lib/tool_result.js';
 
 /**
  * `get_solve_job` MCP tool.
@@ -33,7 +34,12 @@ export function makeGetSolveJobHandler(client: ShiftyasanClient) {
           diagnosis?: { causes?: Array<{ field?: string; message?: string }> };
         };
       };
-      const lines = [JSON.stringify(result, null, 2)];
+      const lines: string[] = [];
+      // Table first (id labels only — the job endpoint does not return the
+      // original request, so employee/shift names are not available here).
+      const table = rosterFor(result);
+      if (table !== null) lines.push(table, '');
+      lines.push(JSON.stringify(result, null, 2));
       if (result?.status === 'running') {
         lines.push('', 'Still running. Wait ~15 seconds and call `get_solve_job` again.');
       }
@@ -59,8 +65,10 @@ export function makeGetSolveJobHandler(client: ShiftyasanClient) {
           );
         }
       }
+      const structured = asStructured(result);
       return {
         content: [{ type: 'text' as const, text: lines.join('\n') }],
+        ...(structured !== undefined ? { structuredContent: structured } : {}),
       };
     } catch (err) {
       return formatError(err);

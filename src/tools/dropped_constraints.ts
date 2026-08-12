@@ -49,7 +49,7 @@ function displayPath(path: string): string {
   } catch {
     return path; // a stray "%" is not a valid escape; show what we received
   }
-  return /[\u0000-\u001f\u007f]/.test(decoded) ? path : decoded;
+  return /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(decoded) ? path : decoded;
 }
 
 /**

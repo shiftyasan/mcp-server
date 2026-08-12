@@ -59,14 +59,14 @@ describe('ShiftyasanClient', () => {
         headers: new Headers({
           'content-type': 'application/json',
           'X-Shiftyasan-Dropped-Constraints':
-            'employees.emp_1.preferences.avoided_shift, employees.emp_2.working_days_per_week.max',
+            'employees.emp_1.working_days_per_week.max, employees.emp_2.working_days_per_week.max',
         }),
       });
     const client = new ShiftyasanClient({ env: stubEnv, fetchImpl });
     const result = await client.validate({});
     // Normalize the comma-separated value and surrounding whitespace into an array.
     expect(result.dropped).toEqual([
-      'employees.emp_1.preferences.avoided_shift',
+      'employees.emp_1.working_days_per_week.max',
       'employees.emp_2.working_days_per_week.max',
     ]);
   });

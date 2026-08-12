@@ -9,14 +9,15 @@
  * preferences were honored when they were not.
  */
 
-/** Inputs that may be dropped, with the reason and a workaround. Matched on the path suffix. */
+/**
+ * Inputs that may be dropped, with the reason and a workaround. Matched on the path suffix.
+ *
+ * `preferences[].type: "avoided_shift"` used to be listed here. The solver applies it now
+ * (as a soft penalty on that shift for that date), so the API no longer reports it as
+ * dropped. An older API deployment that still does falls through to the unexplained-path
+ * branch below, which names the path without inventing a reason for it.
+ */
 const REASONS: Array<{ match: (path: string) => boolean; reason: string }> = [
-  {
-    match: (p) => p.endsWith('preferences.avoided_shift'),
-    reason:
-      'the solver has no "avoid this shift" preference yet. Workaround: remove that shift from the ' +
-      "employee's assignable_shift_ids (hard), or express it as a preferred_shift on the shift they should get instead",
-  },
   {
     match: (p) => p.endsWith('working_days_per_week.max'),
     reason:

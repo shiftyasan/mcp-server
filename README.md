@@ -91,11 +91,14 @@ warning** listing exactly what was dropped, so an agent never reports them as ho
 
 | Field                                             | Status                             | Workaround                                                                                                                              |
 | ------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `employees[].preferences[].type: "avoided_shift"` | Not applied                        | Remove the shift from that employee's `assignable_shift_ids` (hard), or state a `preferred_shift` for the shift they should get instead |
 | `employees[].working_days_per_week.max`           | Only `min` is used                 | Use `working_days_per_month` for an upper bound over the period                                                                         |
 | `constraints.employee_pairings[].rule: "require"` | Not applied (only `exclude` works) | Use `fixed_assignments` to place them on the same shift                                                                                 |
 
-Everything else in the schema is applied by the solver.
+Everything else in the schema is applied by the solver. That now includes
+`employees[].preferences[].type: "avoided_shift"`, which used to be listed above: the solver
+treats it as a soft preference — it steers away from that shift on that date, and still
+schedules it if nothing else covers the day. To rule a shift out completely, leave it out of
+that employee's `assignable_shift_ids` instead.
 
 ## Install
 

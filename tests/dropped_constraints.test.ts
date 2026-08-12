@@ -46,13 +46,36 @@ describe('formatDroppedConstraints', () => {
     expect(line).toBe('  - employees.emp_1.something.new');
   });
 
-  it('keeps a decoded newline from forging extra entries in the block', () => {
-    // %0A would decode to a newline; the block is one line per dropped path, so
-    // decoding here would let a caller-chosen id fabricate warning lines.
-    const lines = body(['employees.emp%0A%20%20-%20fake.working_days_per_week.max']);
-    expect(lines).toHaveLength(1);
-    expect(lines[0]).toContain('%0A');
-    expect(lines[0]).not.toContain('\n');
+  it('keeps a decoded line terminator from forging extra entries in the block', () => {
+    const cases: Array<{ escape: string; path: string; decoded: string }> = [
+      {
+        escape: '%0A',
+        decoded: '\n',
+        path: 'employees.emp%0A%20%20-%20fake.working_days_per_week.max',
+      },
+      {
+        escape: '%C2%85',
+        decoded: '\u0085',
+        path: 'employees.emp%C2%85%20%20-%20fake.working_days_per_week.max',
+      },
+      {
+        escape: '%E2%80%A8',
+        decoded: '\u2028',
+        path: 'employees.emp%E2%80%A8%20%20-%20fake.working_days_per_week.max',
+      },
+      {
+        escape: '%E2%80%A9',
+        decoded: '\u2029',
+        path: 'employees.emp%E2%80%A9%20%20-%20fake.working_days_per_week.max',
+      },
+    ];
+
+    for (const { escape, path, decoded } of cases) {
+      const lines = body([path]);
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toContain(escape);
+      expect(lines[0]).not.toContain(decoded);
+    }
   });
 
   it('shows the path as received when the escape is malformed', () => {

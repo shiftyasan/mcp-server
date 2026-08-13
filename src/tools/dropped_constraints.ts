@@ -10,7 +10,9 @@
  */
 
 /**
- * Inputs that may be dropped, with the reason and a workaround. Matched on the path suffix.
+ * Inputs that may be dropped, with the reason and a workaround. Each entry carries its own
+ * matcher — some key off the end of the path, others off the start — because the API builds
+ * these paths differently depending on where the input sits in the request.
  *
  * `preferences[].type: "avoided_shift"` used to be listed here. The solver applies it now
  * (as a soft penalty on that shift for that date), so the API no longer reports it as

@@ -41,8 +41,8 @@ interface ProblemDetails {
  * dropped during translation (for example a weekly maximum, of which only the
  * minimum is used). The API reports this honestly via the
  * `X-Shiftyasan-Dropped-Constraints` header, but an agent that never reads it
- * only sees "200 OK" and may tell the user that those preferences were honored
- * when they were not.
+ * only sees "200 OK" and may tell the user that everything they asked for was
+ * applied when it was not.
  */
 export interface ApiResult {
   body: unknown;

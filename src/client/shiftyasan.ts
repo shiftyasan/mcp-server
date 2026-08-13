@@ -38,14 +38,15 @@ interface ProblemDetails {
  * not pass through to the solver.
  *
  * The public schema is more expressive than the solver, so some inputs are
- * dropped during translation (for example `avoided_shift` preferences). The API
- * reports this honestly via the `X-Shiftyasan-Dropped-Constraints` header, but
- * an agent that never reads it only sees "200 OK" and may tell the user that
- * those preferences were honored when they were not.
+ * dropped during translation (for example a weekly maximum, of which only the
+ * minimum is used). The API reports this honestly via the
+ * `X-Shiftyasan-Dropped-Constraints` header, but an agent that never reads it
+ * only sees "200 OK" and may tell the user that everything they asked for was
+ * applied when it was not.
  */
 export interface ApiResult {
   body: unknown;
-  /** Paths that were dropped (e.g. "employees.emp_1.preferences.avoided_shift"). Empty if none. */
+  /** Paths that were dropped (e.g. "employees.emp_1.working_days_per_week.max"). Empty if none. */
   dropped: string[];
 }
 

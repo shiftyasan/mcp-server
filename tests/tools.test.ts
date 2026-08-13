@@ -170,18 +170,31 @@ describe('validate_shift_input hints (constraint recommendations)', () => {
 });
 
 describe('dropped-constraint warnings (X-Shiftyasan-Dropped-Constraints)', () => {
-  it('validate: warns with a workaround when avoided_shift is dropped', async () => {
+  it('validate: warns with a workaround when a weekly maximum is dropped', async () => {
     const client = makeStubClient({
-      dropped: ['employees.emp_1.preferences.avoided_shift'],
+      dropped: ['employees.emp_1.working_days_per_week.max'],
     });
     const handler = makeValidateShiftInputHandler(client);
     const result = await handler({ request: {} });
     const text = (result.content[0] as { text: string }).text;
     expect(text).toMatch(/NOT applied by the solver/);
     expect(text).toMatch(/Do not tell the user these were honored/);
-    expect(text).toMatch(/employees\.emp_1\.preferences\.avoided_shift/);
+    expect(text).toMatch(/employees\.emp_1\.working_days_per_week\.max/);
     // Offer a workaround too, so the agent can choose a next step.
-    expect(text).toMatch(/assignable_shift_ids/);
+    expect(text).toMatch(/working_days_per_month/);
+  });
+
+  it('no longer claims avoided_shift is unsupported', async () => {
+    // The solver applies avoided_shift now, so the API stops reporting it as dropped.
+    // An older deployment that still reports it must not be answered with the stale
+    // "the solver has no avoid-this-shift preference" explanation.
+    const client = makeStubClient({
+      dropped: ['employees.emp_1.preferences.avoided_shift'],
+    });
+    const handler = makeSolveShiftHandler(client);
+    const text = ((await handler({ request: {} })).content[0] as { text: string }).text;
+    expect(text).toMatch(/- employees\.emp_1\.preferences\.avoided_shift$/m);
+    expect(text).not.toMatch(/avoid this shift/);
   });
 
   it('solve: lists every dropped input', async () => {
